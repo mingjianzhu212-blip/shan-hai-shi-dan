@@ -1,0 +1,289 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  /* 《山海食单》是宣纸手账风，用户明确要「宣纸底、淡墨、朱砂」的亮色清新感，
+     因此全程浅色，不跟随系统深色模式翻转。 */
+  color-scheme: light;
+  --bg: #f4ecd9;
+  --surface: #fffaf0;
+  --surface-2: #f6eeda;
+  --text: #2b2620;
+  --dim: #6f5f45;
+  --border: #e2d3b3;
+  --accent: #4e7263;
+  --on-accent: #fff8ec;
+  --cinnabar: #c2402a;
+  --gold: #c98f1f;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: rgba(201, 143, 31, 0.35);
+  }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    /* 快速连点（买完立刻点离开）不许被浏览器当双击缩放手势吞掉第一下 */
+    touch-action: manipulation;
+    transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+  @media (hover: hover) {
+    button:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  button:focus-visible {
+    outline: 3px solid rgba(201, 143, 31, 0.75);
+    outline-offset: 2px;
+  }
+}
+
+.font-hand {
+  font-family: KaiTi, STKaiti, "Kaiti SC", "Songti SC", STSong, "Noto Serif SC", SimSun, serif;
+}
+
+/* 纸面面板：暖白渐变＋柔和投影＋一圈内高光，全站卡片共用同一张脸 */
+.panel {
+  background: linear-gradient(165deg, #fffdf6 0%, #fffaf0 55%, #f8efdb 100%);
+  border: 1px solid #e0d0ab;
+  box-shadow: 0 10px 24px rgba(84, 66, 38, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* 描金内框：压在插画/戏台四周，像装裱好的画心 */
+.gold-frame {
+  position: relative;
+}
+.gold-frame::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(232, 200, 119, 0.55);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* 朱砂印章：标题与选中态的小落款 */
+.seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(150deg, #d14e33, #b03a24);
+  color: #fff3e2;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 243, 226, 0.55), 0 3px 8px rgba(176, 58, 36, 0.35);
+  font-family: KaiTi, STKaiti, "Kaiti SC", "Songti SC", STSong, "Noto Serif SC", serif;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 横滑条不露滚动条（顶栏食材、状态签） */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 标题插画极慢推镜，画面是活的但不晃眼 */
+@keyframes title-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+.anim-title-zoom { animation: title-zoom 22s ease-in-out infinite alternate; }
+
+/* 敌人受击抖动（幅度收小，晃得轻一点） */
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.anim-shake { animation: shake-x 0.32s ease; }
+
+/* 玩家受击：轻微提亮提示即可，不做刺眼的红闪放大 */
+@keyframes hurt-flash {
+  0% { filter: brightness(1); }
+  30% { filter: brightness(1.12) saturate(1.12); }
+  100% { filter: brightness(1); }
+}
+.anim-hurt { animation: hurt-flash 0.35s ease; }
+
+/* 异兽待机漂浮（慢而浅，眼前不晃） */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.anim-float { animation: float-y 5.5s ease-in-out infinite; }
+
+/* 伤害数字飘字：先弹大、停一停，最后约 0.5 秒淡出（学《杀戮尖塔》《弈仙牌》的大字飘字） */
+@keyframes dmg-float {
+  0% { opacity: 0; transform: translateY(10px) scale(0.55); }
+  14% { opacity: 1; transform: translateY(0) scale(1.22); }
+  30% { opacity: 1; transform: translateY(-6px) scale(1); }
+  62% { opacity: 1; transform: translateY(-26px) scale(1); }
+  100% { opacity: 0; transform: translateY(-52px) scale(1); }
+}
+.anim-dmg { animation: dmg-float 1.25s ease-out forwards; }
+
+/* 出牌三段之一：卡从手牌飞向目标（--fly-dx/--fly-dy 为落点位移，中途微微上抛成弧线） */
+@keyframes fly-card {
+  0% { transform: translate(-50%, -50%) rotate(-7deg) scale(0.92); opacity: 0.92; }
+  45% { transform: translate(calc(-50% + var(--fly-dx) * 0.55), calc(-50% + var(--fly-dy) * 0.55 - 52px)) rotate(3deg) scale(1.14); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--fly-dx)), calc(-50% + var(--fly-dy))) rotate(0deg) scale(0.94); opacity: 1; }
+}
+.anim-fly { animation: fly-card var(--fly-dur, 380ms) cubic-bezier(0.3, 0.6, 0.4, 1) forwards; }
+
+/* 出牌三段之二：落点命中闪光（敌方先亮一下，伤害数字随后飘出） */
+@keyframes flash-bg {
+  0% { opacity: 0; }
+  18% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+.anim-flashbg { animation: flash-bg 0.3s ease-out forwards; }
+
+/* 回合切换：居中金字横幅，闪现—停顿—淡出 */
+@keyframes banner-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  16% { opacity: 1; transform: translateY(0) scale(1); }
+  76% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px) scale(0.99); }
+}
+.anim-banner { animation: banner-in 1.15s ease both; }
+
+/* 戏台背景：极慢飘落的尘埃/雪粒（--drift-x 横移、--drift-dy 落距、--drift-o 透明度逐粒不同） */
+@keyframes drift-fall {
+  0% { transform: translate3d(0, -12px, 0); opacity: 0; }
+  12% { opacity: var(--drift-o, 0.5); }
+  86% { opacity: var(--drift-o, 0.5); }
+  100% { transform: translate3d(var(--drift-x, 12px), var(--drift-dy, 340px), 0); opacity: 0; }
+}
+.anim-drift { animation-name: drift-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+/* 戏台背景：雾气极慢横移 */
+@keyframes mist-x {
+  0%, 100% { transform: translateX(-5%); }
+  50% { transform: translateX(5%); }
+}
+.anim-mist { animation: mist-x 26s ease-in-out infinite; }
+
+/* 本回合伤害面板：数字变化时轻弹一下 */
+@keyframes num-pop {
+  0% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+.anim-numpop { animation: num-pop 0.25s ease; }
+
+/* 奖励选中：被选中的卡轻轻放大定住，其余淡出 */
+@keyframes pick-glow {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  100% { transform: scale(1.04); }
+}
+.anim-pick { animation: pick-glow 0.5s ease both; }
+
+/* 界面入场：起手快、落点软 */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-rise { animation: rise-in 0.38s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+
+/* 选中手牌：静态朱砂描边＋柔和投影，不再呼吸闪烁 */
+.anim-card-sel { box-shadow: 0 0 0 3px var(--cinnabar), 0 14px 26px rgba(84, 50, 30, 0.3), inset 0 0 0 2px #e8c877; }
+
+/* 胜利结算：残页飘落 */
+@keyframes page-fall {
+  0% { opacity: 0; transform: translateY(-46px) rotate(-14deg); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) rotate(3deg); }
+}
+.anim-page-fall { animation: page-fall 1.1s ease-out both; }
+
+/* 获得格挡时盾牌徽标轻弹 */
+@keyframes block-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+.anim-block-pop { animation: block-pop 0.35s ease; }
+
+/* Boss 登场演出：立绘放大入场 */
+@keyframes boss-in {
+  0% { opacity: 0; transform: scale(0.78); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.anim-boss-in { animation: boss-in 0.8s ease both; }
+
+/* 吃九尾宴：全屏金光 */
+@keyframes gold-flash {
+  0% { opacity: 0; }
+  22% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+.anim-gold { animation: gold-flash 1.5s ease-out forwards; }
+
+/* 宣纸纹理：极淡颗粒＋水彩晕染＋顶部天光。噪点压到很轻——以前颗粒太重，
+   整页看着发灰发脏，像蒙了层灰（页面美化轮实测截图定位）。 */
+.paper-bg {
+  background-color: #f4ecd9;
+  background-image:
+    radial-gradient(ellipse 90% 46% at 50% -8%, rgba(255, 252, 240, 0.85), rgba(255, 252, 240, 0) 70%),
+    radial-gradient(ellipse 55% 38% at 92% 4%, rgba(78, 114, 99, 0.13), rgba(78, 114, 99, 0) 70%),
+    radial-gradient(ellipse 50% 36% at 2% 96%, rgba(201, 143, 31, 0.12), rgba(201, 143, 31, 0) 70%),
+    radial-gradient(ellipse 42% 30% at 98% 82%, rgba(194, 64, 42, 0.05), rgba(194, 64, 42, 0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.16 0.16 0.16 0.16 0 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+  background-size: auto, auto, auto, auto, 180px 180px;
+}
+
+/* 竖排书法字（标题画面大标题、章节名、立绘名签） */
+.v-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-float, .anim-card-sel, .anim-drift, .anim-mist, .anim-title-zoom { animation: none; }
+  .anim-shake, .anim-hurt, .anim-dmg, .anim-rise, .anim-page-fall, .anim-block-pop, .anim-boss-in, .anim-gold, .anim-fly, .anim-flashbg, .anim-banner, .anim-numpop, .anim-pick { animation-duration: 0.01s; }
+  button:active { transform: none; }
+}
